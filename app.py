@@ -33,6 +33,13 @@ print(f"Cache dir: {CACHE_DIR}")
 cache = SimpleCache()
 
 
+def _channel_sort_key(channel, sort):
+    if sort == 'chno':
+        chno = channel.get('chno')
+        return (chno is None, chno or 0, channel['name'].strip().lower())
+    return (channel['name'].strip().lower(),)
+
+
 class Handler(BaseHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         self._params = {}
@@ -132,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
             channels.update(data['regions'][region].get('channels', {}))
 
         self.wfile.write(b'#EXTM3U\n')
-        for key in sorted(channels.keys(), key=lambda x: channels[x]['chno'] if sort == 'chno' else channels[x]['name'].strip().lower()):
+        for key in sorted(channels.keys(), key=lambda x: _channel_sort_key(channels[x], sort)):
             channel = channels[key]
             logo = channel['logo']
             group = channel['group']
